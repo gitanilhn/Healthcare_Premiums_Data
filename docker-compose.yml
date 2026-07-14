@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: insurance-api
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./logs:/app/logs
+
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+
+    depends_on:
+      - mlflow
+
+    restart: unless-stopped
+
+  mlflow:
+
+    image: ghcr.io/mlflow/mlflow:v3.1.1
+
+    container_name: mlflow-server
+
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri file:/mlflow/mlruns
+      --default-artifact-root /mlflow/mlruns
+
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+
+    ports:
+      - "5000:5000"
+
+    restart: unless-stopped
